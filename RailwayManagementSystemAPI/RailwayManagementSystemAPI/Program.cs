@@ -3,6 +3,7 @@ using RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseService
 
 class Server
 {
+    //GEN1
     public static void Main(string[] args)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
