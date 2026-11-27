@@ -9,6 +9,8 @@ namespace RailwayManagementSystemAPI.ExternalDTO.TrainStopDTO.ClientDTO
     [ClientDto]
     public class ExternalSingleTrainStopDto
     {
+        [JsonPropertyName("station_id")]
+        public int Station_Id { get; set; } //Ідентифікатор станції
         [JsonPropertyName("station_title")]
         public string Station_Title { get; set; } = null!; //Назва станції
         [JsonPropertyName("arrival_time")]

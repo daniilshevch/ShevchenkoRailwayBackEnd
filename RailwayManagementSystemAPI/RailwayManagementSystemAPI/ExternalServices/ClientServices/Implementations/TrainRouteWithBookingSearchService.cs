@@ -112,6 +112,7 @@ namespace RailwayManagementSystemAPI.ExternalServices.ClientServices.Implementat
                 //Додаємо зупинку в список зовнішніх трансферів
                 external_train_stops.Add(new ExternalSingleTrainStopDto()
                 {
+                    Station_Id = current_train_stop.Station_Id,
                     Station_Title = current_train_stop.Station.Title,
                     Arrival_Time = arrival_time_to_stop,
                     Departure_Time = departure_time_from_stop,
