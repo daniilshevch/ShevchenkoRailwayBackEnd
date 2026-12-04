@@ -23,9 +23,12 @@ namespace RailwayCore.Context
         {
 
         }
+
+        public const string ConnectionStringEnvironmentVariable = "ConnectionStrings__RailwayDatabase";
         protected override void OnConfiguring(DbContextOptionsBuilder options_builder)
         {
-            options_builder.UseMySql("User = root; Database = RailwayManagementSystem; Server = localhost; Password = Mansion20051505;",
+            options_builder.UseMySql(Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable) ??
+                "User = root; Database = RailwayManagementSystem; Server = localhost; Password = Mansion20051505;",
                 new MySqlServerVersion(new Version(8, 0, 33)));
         }
         protected override void OnModelCreating(ModelBuilder model_builder)
