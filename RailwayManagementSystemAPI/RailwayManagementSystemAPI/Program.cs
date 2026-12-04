@@ -22,7 +22,7 @@ class Server
         services.AddHttpContextAccessor();
         services.AddControllers();
         //Database
-        ProgramConfigurationService.DatabaseConnectionConfiguration.ConfigureDbContext(services);
+        ProgramConfigurationService.DatabaseConnectionConfiguration.ConfigureDbContext(services, configuration);
         //ModelRepositories
         ProgramConfigurationService.LogicalServiceConfigurationManager.ConfigureModelRepositories(services);
         //ExecutiveServices

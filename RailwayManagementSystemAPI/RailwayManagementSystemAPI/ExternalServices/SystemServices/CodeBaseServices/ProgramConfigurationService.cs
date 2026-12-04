@@ -328,9 +328,14 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseSer
     }
     public class DatabaseConnectionConfiguration
     {
-        public void ConfigureDbContext(IServiceCollection services)
+        // Рядок підключення: ConnectionStrings:RailwayDatabase (локально — appsettings.Development.json,
+        // у Docker — змінна середовища ConnectionStrings__RailwayDatabase)
+        public void ConfigureDbContext(IServiceCollection services, IConfiguration configuration)
         {
-            services.AddScoped<AppDbContext>();
+            string connection_string = configuration.GetConnectionString(AppDbContext.ConnectionStringName)
+                ?? throw new InvalidOperationException($"Connection string '{AppDbContext.ConnectionStringName}' is not configured. " +
+                $"Set ConnectionStrings:{AppDbContext.ConnectionStringName} in appsettings.Development.json or the {AppDbContext.ConnectionStringEnvironmentVariable} environment variable.");
+            services.AddDbContext<AppDbContext>(options => AppDbContext.ConfigureMySql(options, connection_string));
             services.AddScoped<ITransactionManager, TransactionManager>();
         }
         public void ApplyMigrationsIfEnabled(WebApplication app)
