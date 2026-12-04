@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RailwayCore.Context;
@@ -281,6 +282,16 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseSer
         {
             services.AddScoped<AppDbContext>();
             services.AddScoped<ITransactionManager, TransactionManager>();
+        }
+        public void ApplyMigrationsIfEnabled(WebApplication app)
+        {
+            if (!app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+            {
+                return;
+            }
+            using IServiceScope scope = app.Services.CreateScope();
+            AppDbContext context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            context.Database.Migrate();
         }
     }
     public class WebConnectionConfiguration

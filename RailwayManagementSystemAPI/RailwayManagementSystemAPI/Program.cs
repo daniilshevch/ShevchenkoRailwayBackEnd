@@ -45,6 +45,8 @@ class Server
 
 
         WebApplication app = builder.Build();
+        //Database migrations (enabled via Database:ApplyMigrationsOnStartup, e.g. in Docker)
+        ProgramConfigurationService.DatabaseConnectionConfiguration.ApplyMigrationsIfEnabled(app);
         //Cors
         ProgramConfigurationService.WebConnectionConfiguration.UseCorsPolicy(app);
         //Authentication and Authorization

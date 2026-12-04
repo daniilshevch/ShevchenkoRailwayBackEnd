@@ -44,6 +44,9 @@
     <None Update="ExternalServices\SystemServices\EmailServices\HtmlTemplate\gmail_head.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="ExternalServices\SystemServices\EmailServices\HtmlTemplate\*.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

@@ -26,6 +26,7 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.EmailServic
         private readonly string from_email;
         private readonly string app_password;
         private readonly string html_template;
+        private readonly string content_root_path;
         private readonly string service_title = "EmailTicketSender";
         private readonly ITicketProfileBuilder ticket_profile_builder;
         private readonly IFullTicketManagementService full_ticket_management_service;
@@ -38,6 +39,7 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.EmailServic
             this.pdf_ticket_generator_service = pdf_ticket_generator_service;
             this.full_ticket_management_service = full_ticket_management_service;
             this.ticket_profile_builder = ticket_profile_builder;
+            this.content_root_path = web_host_environment.ContentRootPath;
 
             string template_path = Path.Combine(web_host_environment.ContentRootPath, "ExternalServices",
                 "SystemServices", "EmailServices", "HtmlTemplate", "TicketEmailTemplate.html");
@@ -232,7 +234,7 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.EmailServic
         public async Task<QueryResult> SendTicketReturnReceiptToEmail(string user_email, ExternalProfileTicketBookingDto ticket_booking_profile_dto)
         {
             pdf_ticket_generator_service.TranslateTicketIntoUkrainian(ticket_booking_profile_dto);
-            string refund_template_path = Path.Combine(Directory.GetCurrentDirectory(), "ExternalServices",
+            string refund_template_path = Path.Combine(content_root_path, "ExternalServices",
         "SystemServices", "EmailServices", "HtmlTemplate", "TicketReturnReceiptEmailTemplate.html");
 
             MimeMessage message = new MimeMessage();
