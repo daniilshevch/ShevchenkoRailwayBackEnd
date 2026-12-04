@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RailwayCore.Context;
@@ -213,12 +215,23 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseSer
         {
             if (app.Environment.IsDevelopment())
             {
-                app.UseSwagger();
+                app.UseSwagger(options =>
+                {
+                    // За nginx (PathBase = /api) запити з "Try it out" мають іти на /api/...
+                    options.PreSerializeFilters.Add((document, request) =>
+                    {
+                        if (request.PathBase.HasValue)
+                        {
+                            document.Servers = new List<OpenApiServer> { new OpenApiServer { Url = request.PathBase.Value } };
+                        }
+                    });
+                });
                 app.UseSwaggerUI(options =>
                 {
-                    options.SwaggerEndpoint("/swagger/Admin Controllers/swagger.json", "Admin Controllers");
-                    options.SwaggerEndpoint("/swagger/Client Controllers/swagger.json", "Client Controllers");
-                    options.SwaggerEndpoint("/swagger/System Controllers/swagger.json", "System Controllers");
+                    // Відносні шляхи (від /swagger/index.html), щоб працювало і локально, і під /api
+                    options.SwaggerEndpoint("Admin Controllers/swagger.json", "Admin Controllers");
+                    options.SwaggerEndpoint("Client Controllers/swagger.json", "Client Controllers");
+                    options.SwaggerEndpoint("System Controllers/swagger.json", "System Controllers");
                 });
             }
         }
@@ -267,7 +280,45 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseSer
                 options.ClientSecret = client_secret;
                 options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 options.ClaimActions.MapJsonKey("urn:google:picture", "picture", "url");
+                // За замовчуванням correlation-cookie має SameSite=None, а браузери приймають такі cookie лише по HTTPS.
+                // Lax працює і по HTTP (Docker на localhost): Google повертає користувача звичайним переходом (GET),
+                // при якому Lax-cookie надсилаються.
+                options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+                // За замовчуванням cookie завжди Secure; SameAsRequest — Secure лише коли запит прийшов по HTTPS
+                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                // Помилка повернення з Google (напр. "Correlation failed" після кнопки "Назад" — одноразова cookie вже використана):
+                // замість 500 повертаємо користувача на сторінку, з якої він почав вхід, щоб він міг увійти ще раз
+                options.Events.OnRemoteFailure = context =>
+                {
+                    string? return_url = GetGoogleLoginReturnUrl(context.Properties?.RedirectUri);
+                    if (return_url is not null)
+                    {
+                        context.Response.Redirect(return_url);
+                    }
+                    else
+                    {
+                        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    }
+                    context.HandleResponse();
+                    return Task.CompletedTask;
+                };
             });
+        }
+        // RedirectUri з захищеного state (його неможливо підробити) — адреса колбеку з параметром returnUrl сторінки фронтенду
+        private static string? GetGoogleLoginReturnUrl(string? callback_redirect_uri)
+        {
+            if (string.IsNullOrEmpty(callback_redirect_uri))
+            {
+                return null;
+            }
+            int query_start = callback_redirect_uri.IndexOf('?');
+            if (query_start < 0)
+            {
+                return null;
+            }
+            string? return_url = Microsoft.AspNetCore.WebUtilities.QueryHelpers
+                .ParseQuery(callback_redirect_uri[query_start..])["returnUrl"].FirstOrDefault();
+            return string.IsNullOrEmpty(return_url) ? null : return_url;
         }
         public void UseJwtAuthenticationAndAuthorization(WebApplication app)
         {
@@ -277,10 +328,25 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseSer
     }
     public class DatabaseConnectionConfiguration
     {
-        public void ConfigureDbContext(IServiceCollection services)
+        // Рядок підключення: ConnectionStrings:RailwayDatabase (локально — appsettings.Development.json,
+        // у Docker — змінна середовища ConnectionStrings__RailwayDatabase)
+        public void ConfigureDbContext(IServiceCollection services, IConfiguration configuration)
         {
-            services.AddScoped<AppDbContext>();
+            string connection_string = configuration.GetConnectionString(AppDbContext.ConnectionStringName)
+                ?? throw new InvalidOperationException($"Connection string '{AppDbContext.ConnectionStringName}' is not configured. " +
+                $"Set ConnectionStrings:{AppDbContext.ConnectionStringName} in appsettings.Development.json or the {AppDbContext.ConnectionStringEnvironmentVariable} environment variable.");
+            services.AddDbContext<AppDbContext>(options => AppDbContext.ConfigureMySql(options, connection_string));
             services.AddScoped<ITransactionManager, TransactionManager>();
+        }
+        public void ApplyMigrationsIfEnabled(WebApplication app)
+        {
+            if (!app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+            {
+                return;
+            }
+            using IServiceScope scope = app.Services.CreateScope();
+            AppDbContext context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            context.Database.Migrate();
         }
     }
     public class WebConnectionConfiguration
@@ -302,6 +368,28 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.CodeBaseSer
         public void UseCorsPolicy(WebApplication app)
         {
             app.UseCors("AllowFrontend");
+        }
+        public void ConfigureReverseProxy(IServiceCollection services)
+        {
+            services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+                    | ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedPrefix;
+                // Проксі (nginx) знаходиться у внутрішній мережі Docker, його IP заздалегідь невідомий
+                options.KnownNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
+        }
+        // Вмикається через ReverseProxy:Enabled (у Docker, де бекенд стоїть за nginx під префіксом /api).
+        // Тоді схема, хост і PathBase (/api) беруться із заголовків X-Forwarded-*, і бекенд будує правильні
+        // зовнішні адреси (redirect_uri для Google, Url.Action, Swagger).
+        public void UseReverseProxyIfEnabled(WebApplication app)
+        {
+            if (!app.Configuration.GetValue<bool>("ReverseProxy:Enabled"))
+            {
+                return;
+            }
+            app.UseForwardedHeaders();
         }
     }
     public class ProgramConfigurationService

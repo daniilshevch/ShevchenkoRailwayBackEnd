@@ -23,10 +23,30 @@ namespace RailwayCore.Context
         {
 
         }
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        {
+
+        }
+
+        public const string ConnectionStringName = "RailwayDatabase";
+        public const string ConnectionStringEnvironmentVariable = "ConnectionStrings__" + ConnectionStringName;
+        public static void ConfigureMySql(DbContextOptionsBuilder options_builder, string connection_string)
+        {
+            options_builder.UseMySql(connection_string, new MySqlServerVersion(new Version(8, 0, 33)));
+        }
+        // Спрацьовує, лише якщо контекст створено без налаштувань (new AppDbContext()), а не через DI API
         protected override void OnConfiguring(DbContextOptionsBuilder options_builder)
         {
-            options_builder.UseMySql("User = root; Database = RailwayManagementSystem; Server = localhost; Password = Mansion20051505;",
-                new MySqlServerVersion(new Version(8, 0, 33)));
+            if (options_builder.IsConfigured)
+            {
+                return;
+            }
+            string? connection_string = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable);
+            if (string.IsNullOrWhiteSpace(connection_string))
+            {
+                throw new InvalidOperationException($"Connection string is not set. Set the {ConnectionStringEnvironmentVariable} environment variable.");
+            }
+            ConfigureMySql(options_builder, connection_string);
         }
         protected override void OnModelCreating(ModelBuilder model_builder)
         {

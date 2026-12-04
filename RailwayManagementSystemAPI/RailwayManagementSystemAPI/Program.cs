@@ -22,7 +22,7 @@ class Server
         services.AddHttpContextAccessor();
         services.AddControllers();
         //Database
-        ProgramConfigurationService.DatabaseConnectionConfiguration.ConfigureDbContext(services);
+        ProgramConfigurationService.DatabaseConnectionConfiguration.ConfigureDbContext(services, configuration);
         //ModelRepositories
         ProgramConfigurationService.LogicalServiceConfigurationManager.ConfigureModelRepositories(services);
         //ExecutiveServices
@@ -41,10 +41,16 @@ class Server
         ProgramConfigurationService.SwaggerDocumentationConfigurationManager.ConfigureSwagger(services);
         //Cors
         ProgramConfigurationService.WebConnectionConfiguration.ConfigureCorsPolicy(services);
+        //Reverse proxy (nginx in Docker)
+        ProgramConfigurationService.WebConnectionConfiguration.ConfigureReverseProxy(services);
 
 
 
         WebApplication app = builder.Build();
+        //Reverse proxy headers (must run before other middleware; enabled via ReverseProxy:Enabled, e.g. in Docker)
+        ProgramConfigurationService.WebConnectionConfiguration.UseReverseProxyIfEnabled(app);
+        //Database migrations (enabled via Database:ApplyMigrationsOnStartup, e.g. in Docker)
+        ProgramConfigurationService.DatabaseConnectionConfiguration.ApplyMigrationsIfEnabled(app);
         //Cors
         ProgramConfigurationService.WebConnectionConfiguration.UseCorsPolicy(app);
         //Authentication and Authorization
@@ -53,7 +59,11 @@ class Server
         ProgramConfigurationService.SwaggerDocumentationConfigurationManager.UseSwagger(app);
 
 
-        app.UseHttpsRedirection();
+        //HTTPS redirect is not needed behind nginx in Docker (the site runs over HTTP there)
+        if (!app.Configuration.GetValue<bool>("ReverseProxy:Enabled"))
+        {
+            app.UseHttpsRedirection();
+        }
         app.MapControllers();
         app.Run();
     }

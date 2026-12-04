@@ -70,7 +70,8 @@ namespace RailwayManagementSystemAPI.ApiControllers.ClientControllers
             cookies.Append("temp_token", jwt_token, new CookieOptions()
             {
                 HttpOnly = false,
-                Secure = true,
+                // Secure лише для HTTPS-запитів (у Docker на localhost сайт працює по HTTP)
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Lax,
                 Expires = DateTime.UtcNow.AddSeconds(15)
             });
