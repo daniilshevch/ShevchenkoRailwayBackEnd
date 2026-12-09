@@ -50,6 +50,7 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.TicketForma
                 Ticket_Status = ticket_status,
                 Train_Route_On_Date_Id = ticket_booking.Train_Route_On_Date_Id,
                 Train_Route_Id = ticket_booking.Train_Route_On_Date.Train_Route_Id,
+                Train_Route_Quality_Class = TextEnumConvertationService.GetTrainQualityClassIntoString(ticket_booking.Train_Route_On_Date.Train_Route?.Quality_Class),
                 Passenger_Carriage_Position_In_Squad = ticket_booking.Passenger_Carriage_Position_In_Squad,
                 Place_In_Carriage = ticket_booking.Place_In_Carriage,
                 Carriage_Type = carriage_type,
