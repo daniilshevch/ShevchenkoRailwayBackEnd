@@ -97,7 +97,8 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.EmailServic
             message.Subject = $"Квиток на поїзд {ticket_booking_profile_for_pdf.Train_Route_Id}, {ticket_booking_profile_for_pdf.Departure_Time_From_Trip_Starting_Station}";
             BodyBuilder body_builder = new BodyBuilder();
             CultureInfo ua_culture = new CultureInfo("uk-UA");
-            body_builder.HtmlBody = html_template
+            body_builder.HtmlBody = TicketEmailHtmlBuilder.ApplyTripDesignPlaceholders(html_template, ticket_booking_profile_for_pdf)
+                    .Replace("{{PASSENGERS_BLOCK}}", TicketEmailHtmlBuilder.BuildPassengerRow(ticket_booking_profile_for_pdf, ticket_booking_info.Passenger_Carriage_Position_In_Squad))
                     .Replace("{{Train_Route_Id}}", ticket_booking_profile_for_pdf.Train_Route_Id)
                     .Replace("{{Full_Route_Starting_Station_Title}}", ticket_booking_profile_for_pdf.Full_Route_Starting_Station_Title)
                     .Replace("{{Full_Route_Ending_Station_Title}}", ticket_booking_profile_for_pdf.Full_Route_Ending_Station_Title)
@@ -185,21 +186,10 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.EmailServic
             {
                 byte[] ticket_pdf = pdf_ticket_generator_service.GenerateTicketPdf(single_ticket.Profile);
                 body_builder.Attachments.Add($"Ticket_{single_ticket.Profile.Train_Route_Id}_{single_ticket.Profile.Passenger_Name}_{single_ticket.Profile.Passenger_Surname}.pdf", ticket_pdf, ContentType.Parse("application/pdf"));
-                passengers_html += $@"
-            <tr>
-                <td class='value' style='width: 50%; white-space: nowrap; padding: 12px 20px; border-top: 1px solid #eee;'>
-                    {single_ticket.Profile.Passenger_Name} {single_ticket.Profile.Passenger_Surname}
-                </td>
-                <td class='value' style='text-align: right; padding: 12px 20px; border-top: 1px solid #eee;'>
-                    Вагон {single_ticket.Info.Passenger_Carriage_Position_In_Squad} ({single_ticket.Profile.Carriage_Type}, клас 
-                    <span class='quality-{single_ticket.Profile.Carriage_Quality_Class}'>{single_ticket.Profile.Carriage_Quality_Class}</span>)
-                    <br>
-                    <span style='font-size: 15px; display: inline-block; margin-top: 4px;'>місце {single_ticket.Profile.Place_In_Carriage}</span>
-                </td>
-            </tr>";
+                passengers_html += TicketEmailHtmlBuilder.BuildPassengerRow(single_ticket.Profile, single_ticket.Info.Passenger_Carriage_Position_In_Squad);
             }
 
-            body_builder.HtmlBody = html_template
+            body_builder.HtmlBody = TicketEmailHtmlBuilder.ApplyTripDesignPlaceholders(html_template, first_ticket_booking_profile)
                 .Replace("{{Train_Route_Id}}", first_ticket_booking_profile.Train_Route_Id)
                 .Replace("{{Full_Route_Starting_Station_Title}}", first_ticket_booking_profile.Full_Route_Starting_Station_Title)
                 .Replace("{{Full_Route_Ending_Station_Title}}", first_ticket_booking_profile.Full_Route_Ending_Station_Title)
@@ -246,20 +236,9 @@ namespace RailwayManagementSystemAPI.ExternalServices.SystemServices.EmailServic
             BodyBuilder body_builder = new BodyBuilder();
             CultureInfo ua_culture = new CultureInfo("uk-UA");
 
-            string passenger_row_html = $@"
-    <tr>
-        <td class='value' style='width: 50%; white-space: nowrap; padding: 12px 20px; border-top: 1px solid #eee;'>
-            {ticket_booking_profile_dto.Passenger_Name} {ticket_booking_profile_dto.Passenger_Surname}
-        </td>
-        <td class='value' style='text-align: right; padding: 12px 20px; border-top: 1px solid #eee;'>
-            Вагон {ticket_booking_profile_dto.Passenger_Carriage_Position_In_Squad} ({ticket_booking_profile_dto.Carriage_Type}, клас 
-            <span class='quality-{ticket_booking_profile_dto.Carriage_Quality_Class}'>{ticket_booking_profile_dto.Carriage_Quality_Class}</span>)
-            <br>
-            <span style='font-size: 15px; display: inline-block; margin-top: 4px;'>місце {ticket_booking_profile_dto.Place_In_Carriage}</span>
-        </td>
-    </tr>";
+            string passenger_row_html = TicketEmailHtmlBuilder.BuildPassengerRow(ticket_booking_profile_dto, ticket_booking_profile_dto.Passenger_Carriage_Position_In_Squad);
 
-            body_builder.HtmlBody = current_html
+            body_builder.HtmlBody = TicketEmailHtmlBuilder.ApplyTripDesignPlaceholders(current_html, ticket_booking_profile_dto)
                 .Replace("{{Train_Route_Id}}", ticket_booking_profile_dto.Train_Route_Id)
                 .Replace("{{Full_Route_Starting_Station_Title}}", ticket_booking_profile_dto.Full_Route_Starting_Station_Title)
                 .Replace("{{Full_Route_Ending_Station_Title}}", ticket_booking_profile_dto.Full_Route_Ending_Station_Title)

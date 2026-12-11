@@ -1,176 +1,158 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shevchenko Railway — повернення квитка</title>
+    <!-- Лист верстається таблицями та inline-стилями: поштові клієнти не підтримують сучасний CSS.
+         Блок нижче — лише покращення для телефонів там, де клієнт його підтримує. -->
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: #2a3376;
-            font-family: Arial, sans-serif;
-        }
-
-        .email-background {
-            background-image: url('https://drive.google.com/uc?export=view&id=1cnM5Rzfo72XSoAWXzQBTxPSmIXEv1yOE');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            padding: 40px 20px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
-
-        .header {
-            text-align: center;
-            padding: 20px;
-            color: #2c3e50;
-        }
-
-        .alert-green {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            padding: 15px;
-            margin: 0 20px 20px 20px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .alert-orange {
-            background-color: #fff3e0;
-            color: #e65100;
-            padding: 15px;
-            margin: 20px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .info-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-            .info-table td {
-                padding: 12px 20px;
-                vertical-align: top;
-            }
-
-        .label {
-            color: #9aa0a6;
-            font-size: 14px;
-            width: 30%;
-            font-weight: 600;
-        }
-
-        .value {
-            color: #202124;
-            font-size: 15px;
-            font-weight: bold;
-        }
-
-        .logo-container {
-            text-align: center;
-            padding-bottom: 20px;
-        }
-
-        /* Стилі класів вагонів */
-        .quality-A {
-            color: #d32f2f !important;
-        }
-
-        .quality-B {
-            color: #2e7d32 !important;
-        }
-
-        .quality-C {
-            color: #1565c0 !important;
-        }
-
-        .quality-S {
-            color: #7b1fa2 !important;
-        }
-
-        .logo-text {
-            color: white;
-            margin: 0;
-            font-size: 28px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        @media (max-width: 520px) {
+            .sr-pad { padding-left: 18px !important; padding-right: 18px !important; }
+            .sr-clock { font-size: 26px !important; }
+            .sr-title { font-size: 21px !important; }
+            .sr-stack { display: block !important; width: 100% !important; text-align: left !important; }
+            .sr-stack-right { padding-top: 0 !important; border-top: 0 !important; }
+            .sr-hide-mobile { display: none !important; }
         }
     </style>
 </head>
-<body>
-
-    <div class="email-background">
-
-        <div class='logo-container'>
-            <h1 class="logo-text">Shevchenko Railway</h1>
-        </div>
-
-        <div class='container'>
-            <div class='header'>
-                <h2 style='margin: 0; font-size: 22px;'>Вас вітає приватна залізнична компанія Shevchenko Railway!</h2>
-            </div>
-
-            <div class='alert-green'>
-                Ви успішно повернули квиток на поїзд. Гроші будуть повернені Вам на рахунок згідно з правилами Shevchenko Railway
-            </div>
-
-            <table class='info-table'>
-                <tr style='background-color: #f8f9fa;'>
-                    <td class='label'>Потяг:</td>
-                    <td class='value'>
-                        {{Train_Route_Id}} {{Full_Route_Starting_Station_Title}} — {{Full_Route_Ending_Station_Title}}
-                    </td>
-                </tr>
-
-                <tr>
-                    <td class='label'>Відправлення:</td>
-                    <td class='value'>
-                        <div style='font-size: 16px; margin-bottom: 4px;'>{{Trip_Starting_Station_Title}}</div>
-                        <div style='font-weight: 500;'>{{Departure_Time_From_Trip_Starting_Station}}</div>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td class='label'>Прибуття:</td>
-                    <td class='value'>
-                        <div style='font-size: 16px; margin-bottom: 4px;'>{{Trip_Ending_Station_Title}}</div>
-                        <div style='font-weight: normal;'>{{Arrival_Time_To_Trip_Ending_Station}}</div>
-                    </td>
-                </tr>
-
-                <tr style='background-color: #f1f3f4;'>
-                    <td colspan='2' style='text-align: center; color: #5f6368; font-size: 13px; padding: 8px; font-weight: bold; text-transform: uppercase;'>
-                        Пасажири та місця
-                    </td>
-                </tr>
-                {{PASSENGERS_BLOCK}}
-            </table>
-
-            <div class='alert-orange'>
-                Зауважте, що  гроші будуть повернуті Вам орієнтовно в термін від 7 до 30 банківських днів. Якщо протягом цього періоду гроші не повернуться на рахунок, зверніться в 
-                службу підтримки Shevchenko Railway для з'ясування обставин
-            </div>
-
-            <br>
-        </div>
-
-        <div style='text-align: center; color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 20px; text-shadow: 0 1px 2px rgba(0,0,0,0.8);'>
-            © {{CurrentYear}} Shevchenko Railway Systems
-        </div>
-
+<body style="margin:0;padding:0;background:#eef2f8;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+        Повернення квитка на поїзд {{Train_Route_Id}} ({{Trip_Starting_Station_Title}} → {{Trip_Ending_Station_Title}}) підтверджено.
     </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f8;">
+        <tr>
+            <td align="center" style="padding:28px 12px 36px;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:Inter,'Segoe UI',Arial,sans-serif;">
+
+                    <!-- Логотип -->
+                    <tr>
+                        <td style="padding:0 6px 14px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td style="font-size:22px;font-weight:800;letter-spacing:-0.3px;white-space:nowrap;">
+                                        <span style="color:#0b1f44;">Shevchenko</span> <span style="color:#1f5eff;">Railway</span>
+                                    </td>
+                                    <td class="sr-hide-mobile" align="right" style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#7a879c;">
+                                        Повернення квитка
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Картка листа -->
+                    <tr>
+                        <td style="background:#ffffff;border:1px solid #e3e9f3;border-radius:18px;overflow:hidden;">
+
+                            <!-- Темно-синя стрічка -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td class="sr-pad" style="background:#0b1f44;background-image:linear-gradient(135deg,#0b1f44 0%,#10306a 100%);padding:26px 30px 24px;border-radius:18px 18px 0 0;">
+                                        <span style="display:inline-block;padding:4px 11px;border-radius:999px;background:#ffccc7;color:#a8071a;font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">
+                                            &#8634;&nbsp; Повернення підтверджено
+                                        </span>
+                                        <div class="sr-title" style="margin-top:14px;font-size:24px;font-weight:800;line-height:1.25;color:#ffffff;">
+                                            Квиток успішно повернено
+                                        </div>
+                                        <div style="margin-top:8px;font-size:14px;line-height:1.55;color:#c9d4ea;">
+                                            Ви успішно повернули квиток на поїзд. Гроші будуть повернені Вам на рахунок згідно з правилами Shevchenko Railway.
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="height:3px;line-height:3px;font-size:0;background:#ff7875;">&nbsp;</td>
+                                </tr>
+                            </table>
+
+                            <!-- Поїздка -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td class="sr-pad" style="padding:24px 30px 6px;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                            <tr>
+                                                <td style="padding-right:10px;vertical-align:middle;">{{Train_Badge}}</td>
+                                                <td style="vertical-align:middle;font-size:13px;font-weight:600;color:#7a879c;">
+                                                    {{Full_Route_Starting_Station_Title}} — {{Full_Route_Ending_Station_Title}}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="sr-pad" style="padding:14px 30px 8px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f6fb;border-radius:14px;">
+                                            <tr>
+                                                <td width="42%" style="padding:18px 0 18px 20px;vertical-align:top;">
+                                                    <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#8a97ad;">Відправлення</div>
+                                                    <div class="sr-clock" style="margin-top:4px;font-size:32px;font-weight:800;line-height:1;color:#0052cc;">{{Departure_Clock}}</div>
+                                                    <div style="margin-top:6px;font-size:16px;font-weight:800;color:#0b1f44;">{{Trip_Starting_Station_Title}}</div>
+                                                    <div style="margin-top:2px;font-size:12px;font-weight:600;color:#5b6b86;">{{Departure_Date}}</div>
+                                                </td>
+                                                <td width="16%" align="center" style="padding:18px 4px;vertical-align:middle;">
+                                                    <div style="font-size:20px;font-weight:800;color:#1f5eff;">&rarr;</div>
+                                                    <div style="margin-top:4px;font-size:11px;font-weight:700;color:#7a879c;white-space:nowrap;">{{Trip_Duration}}</div>
+                                                </td>
+                                                <td width="42%" align="right" style="padding:18px 20px 18px 0;vertical-align:top;">
+                                                    <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#8a97ad;">Прибуття</div>
+                                                    <div class="sr-clock" style="margin-top:4px;font-size:32px;font-weight:800;line-height:1;color:#0052cc;">{{Arrival_Clock}}</div>
+                                                    <div style="margin-top:6px;font-size:16px;font-weight:800;color:#0b1f44;">{{Trip_Ending_Station_Title}}</div>
+                                                    <div style="margin-top:2px;font-size:12px;font-weight:600;color:#5b6b86;">{{Arrival_Date}}</div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Пасажири та місця -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td class="sr-pad" style="padding:18px 30px 4px;font-size:11px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#7a879c;">
+                                        Повернений квиток
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="sr-pad" style="padding:6px 30px 8px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                            {{PASSENGERS_BLOCK}}
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Нагадування -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td class="sr-pad" style="padding:10px 30px 28px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff7e8;border:1px solid #ffe2b3;border-radius:12px;">
+                                            <tr>
+                                                <td style="padding:14px 16px;font-size:13px;line-height:1.55;color:#8a4b00;">
+                                                    <b style="color:#ad5b00;">Строки повернення коштів.</b>
+                                                    Гроші будуть повернуті Вам орієнтовно в термін від 7 до 30 банківських днів. Якщо протягом цього періоду гроші не повернуться на рахунок, зверніться в службу підтримки Shevchenko Railway для з'ясування обставин.
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+
+                    <!-- Підвал -->
+                    <tr>
+                        <td align="center" style="padding:18px 10px 0;font-size:12px;line-height:1.6;color:#8a97ad;">
+                            Лист надіслано автоматично, відповідати на нього не потрібно.<br>
+                            © {{CurrentYear}} Shevchenko Railway
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>
