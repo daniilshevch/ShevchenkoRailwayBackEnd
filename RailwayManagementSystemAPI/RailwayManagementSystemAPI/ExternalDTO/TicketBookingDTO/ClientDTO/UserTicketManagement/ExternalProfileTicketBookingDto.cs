@@ -12,6 +12,8 @@ namespace RailwayManagementSystemAPI.ExternalDTO.TicketBookingDTO.ClientDTO.User
         public string Train_Route_On_Date_Id { get; set; } = null!;
         [JsonPropertyName("train_route_id")]
         public string Train_Route_Id { get; set; } = null!;
+        [JsonPropertyName("train_route_quality_class")]
+        public string? Train_Route_Quality_Class { get; set; }
         [JsonPropertyName("full_route_starting_station_title")]
         public string Full_Route_Starting_Station_Title { get; set; } = null!;
         [JsonPropertyName("full_route_ending_station_title")]
