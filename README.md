@@ -8,7 +8,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
-> Фронтенд (React + Vite): [ShevchenkoRailwayFrontEnd](https://github.com/daniilshevch/ShevchenkoRailwayFrontEnd)
+> Фронтенд (React + Vite): [ShevchenkoRailwayFrontEnd](https://github.com/daniilshevch/ShevchenkoRailwayFrontEnd) · AI-агент (FastAPI + LangGraph): [ShevchenkoRailwayAgent](https://github.com/daniilshevch/ShevchenkoRailwayAgent)
 
 <!-- TODO: скріншоти інтерфейсу (пошук поїздів, вибір місця, PDF-квиток, адмін-панель) -->
 
@@ -222,17 +222,18 @@ Swagger UI доступний у середовищі `Development` за адр�
 
 ## Запуск у Docker
 
-Рекомендований спосіб. Повний стек (MySQL + бекенд + фронтенд на nginx) описано в `docker-compose.yml` у кореневій папці, де лежать обидва репозиторії:
+Рекомендований спосіб. Повний стек (MySQL + бекенд + AI-агент + фронтенд на nginx) описано в `docker-compose.yml` у кореневій папці, де лежать усі три репозиторії:
 
 ```
 ShevchenkoRailwayCollection/
 ├── docker-compose.yml
 ├── .env.example
+├── ShevchenkoRailwayAgent/
 ├── ShevchenkoRailwayBackEnd/     ← цей репозиторій
 └── ShevchenkoRailwayFrontEnd/
 ```
 
-1. Скопіюйте `.env.example` у `.env` і заповніть значення (паролі MySQL, JWT-ключ, Google OAuth, Gmail SMTP).
+1. Скопіюйте `.env.example` у `.env` і заповніть значення (паролі MySQL, JWT-ключ, Google OAuth, Gmail SMTP, ключ LLM для AI-агента: `OPENAI_API_KEY` або `GOOGLE_API_KEY`).
 2. Запустіть:
    ```bash
    docker compose up -d --build
